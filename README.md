@@ -15,8 +15,8 @@ Browser-based spatial working-memory experiment implemented with the repository'
 1. Welcome and task instructions.
 2. Fifteen symmetry-only practice judgments, with immediate correctness feedback after each response and a practice summary at the end.
 3. Three spatial-memory-only practice sequences, each with two unique locations and recall feedback.
-4. Combined-task practice sequences of four, five, six, and seven locations in randomized order. Symmetry judgments and square presentations alternate; completed recall sequences receive practice feedback, but symmetry judgments do not.
-5. Main Symmetry Span sequences. Sequence lengths are randomized; each sequence alternates symmetry judgment and memory-square presentation, followed by ordered recall. The start prompt does not reveal the sequence length or overall sequence count.
+4. Three combined-task practice sequences of two locations each. Symmetry judgments and square presentations alternate; completed recall sequences receive practice feedback, but symmetry judgments do not.
+5. Four main Symmetry Span sequences of four, five, six, and seven locations in randomized order. Each sequence alternates symmetry judgment and memory-square presentation, followed by ordered recall. The start prompt does not reveal the sequence length or overall sequence count.
 6. Completion, a participant-level summary, and return to Qualtrics when configured.
 
 ## Configuration
@@ -26,8 +26,6 @@ Override `window.SYMMETRY_SPAN_CONFIG` in a script before `experiment.js` in `in
 ```html
 <script>
   window.SYMMETRY_SPAN_CONFIG = {
-    spans: [1, 2, 3, 4, 5, 6, 7],
-    repetitionsPerSpan: 2,
     stimulusDuration: 800,
     interStimulusInterval: 250,
     qualtricsReturnUrl: "https://merceruniversity.co1.qualtrics.com/jfe/form/SV_2fzFuYdCH0Q5BlA"
@@ -35,12 +33,10 @@ Override `window.SYMMETRY_SPAN_CONFIG` in a script before `experiment.js` in `in
 </script>
 ```
 
-- `spans`: non-empty list of integer sequence lengths from 1 to 7. Each selected length is repeated `repetitionsPerSpan` times.
-- `repetitionsPerSpan`: positive integer.
 - `stimulusDuration` and `interStimulusInterval`: non-negative integer milliseconds.
 - `qualtricsReturnUrl`: existing study destination by default. Set to `""` to disable the redirect.
 
-To guarantee exactly equal numbers of symmetrical and asymmetrical judgments, the total number of main-task memory items (`sum(spans) × repetitionsPerSpan`) must be even. Invalid odd totals are rejected instead of silently producing an imbalanced task. The default schedule uses two replications at every span 1–7 and is balanced.
+The main task always includes one sequence at each set size from four through seven, in randomized order. This produces 22 main-task symmetry judgments, balanced evenly between symmetrical and asymmetrical trials.
 
 ## Trial data and scoring
 

@@ -71,8 +71,8 @@
   );
   const mainCategories = mainSymmetry.filter(row => row.correctAnswer).length;
   const mainPracticeFlags = mainSymmetry.every(row => row.practice === false);
-  assert(mainSymmetry.length === 4 && mainCategories === 2 &&
-    mainSymmetry.length - mainCategories === 2,
+  assert(mainSymmetry.length === 22 && mainCategories === 11 &&
+    mainSymmetry.length - mainCategories === 11,
   "main symmetry trials are balanced and labeled non-practice");
 
   const gridPractice = trialRows.filter(row => row.phase === "grid-practice" &&
@@ -83,10 +83,18 @@
   const combinedPractice = trialRows.filter(row =>
     row.phase === "combined-practice" && row.trialType === "recall" && row.practice === true
   );
-  assert(combinedPractice.length === 4 &&
-    combinedPractice.map(row => row.sequenceLength).sort((a, b) => a - b).join(",") === "4,5,6,7" &&
+  assert(combinedPractice.length === 3 &&
+    combinedPractice.every(row => row.sequenceLength === 2) &&
     plan.combinedPracticeSpans.join(",") === combinedPractice.map(row => row.sequenceLength).join(","),
-  "combined practice contains randomized set sizes 4, 5, 6, and 7");
+  "combined practice contains exactly three set-size-two sequences");
+
+  const mainRecall = trialRows.filter(row =>
+    row.phase === "main" && row.trialType === "recall" && row.practice === false
+  );
+  assert(mainRecall.length === 4 &&
+    mainRecall.map(row => row.sequenceLength).sort((a, b) => a - b).join(",") === "4,5,6,7" &&
+    plan.mainSpans.join(",") === mainRecall.map(row => row.sequenceLength).join(","),
+  "main task contains randomized set sizes 4, 5, 6, and 7");
 
   const symmetryPractice = trialRows.filter(row => row.phase === "symmetry-practice" &&
     row.trialType === "symmetry" && row.practice === true);
@@ -165,9 +173,10 @@
       .filter(row => row.phase === "main" && row.sequenceId === sequenceId &&
         ["symmetry", "memory-presentation"].includes(row.trialType))
       .map(row => row.trialType);
-    return types.length === 2 && types[0] === "symmetry" && types[1] === "memory-presentation";
+    return types.length === (plan.mainSpans[mainSequenceIds.indexOf(sequenceId)] * 2) &&
+      types.every((type, index) => type === (index % 2 === 0 ? "symmetry" : "memory-presentation"));
   });
-  assert(mainAlternationValid, "each main memory item alternates symmetry judgment then square presentation");
+  assert(mainAlternationValid, "main sequence items alternate symmetry judgment then square presentation");
 
   const locationScore = task.scoreSquareRecall([0, 5], [0, 5]);
   const summary = task.computeSummary([

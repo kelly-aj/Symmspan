@@ -80,11 +80,23 @@
   assert(gridPractice.length === 5,
   "grid practice contains exactly five labeled recall trials");
 
+  const combinedPractice = trialRows.filter(row =>
+    row.phase === "combined-practice" && row.trialType === "recall" && row.practice === true
+  );
+  assert(combinedPractice.length === 4 &&
+    combinedPractice.map(row => row.sequenceLength).sort((a, b) => a - b).join(",") === "4,5,6,7" &&
+    plan.combinedPracticeSpans.join(",") === combinedPractice.map(row => row.sequenceLength).join(","),
+  "combined practice contains randomized set sizes 4, 5, 6, and 7");
+
   const symmetryPractice = trialRows.filter(row => row.phase === "symmetry-practice" &&
     row.trialType === "symmetry" && row.practice === true);
   assert(symmetryPractice.length === 15,
   "symmetry practice contains exactly fifteen labeled trials");
-  const practiceSymmetryCount = symmetryPractice.filter(row => row.correctAnswer).length;
+  assert(trialRows.filter(row =>
+    row.phase === "symmetry-practice" && row.trialType === "practice-feedback"
+  ).length === symmetryPractice.length &&
+    trialRows.every(row => row.phase !== "combined-practice" || row.trialType !== "practice-feedback"),
+  "symmetry judgments show immediate feedback only in the symmetry practice block");
   assert(symmetryPractice.every(row => row.taskType === "symmetry-practice") &&
     gridPractice.every(row => row.taskType === "grid-memory-practice") &&
     mainSymmetry.every(row => row.taskType === "combined") &&
@@ -134,6 +146,18 @@
   ];
   assert(expectedPhaseOrder.every((phase, index) => phaseOrder[index] === phase),
     "timeline phases occur in the required order");
+
+  const mainSequencePrompts = plan.timeline.filter(trial =>
+    trial.data?.phase === "main" &&
+    trial.data?.trialType === "instruction" &&
+    trial.data?.screen === "Ready for the next trial?"
+  );
+  assert(mainSequencePrompts.length === plan.mainSpans.length &&
+    mainSequencePrompts.every(trial =>
+      trial.data.screen === "Ready for the next trial?" &&
+      !/sequence contains|sequence \d+ of \d+/i.test(trial.stimulus)
+    ),
+  "main sequence prompts do not disclose sequence counts or lengths");
 
   const mainSequenceIds = [...new Set(mainSymmetry.map(row => row.sequenceId))];
   const mainAlternationValid = mainSequenceIds.every(sequenceId => {
@@ -185,16 +209,30 @@
   "recall response order, reaction time, and single-submit handler are recorded");
   assert(mount.querySelectorAll(".recall-cell").length === 16,
     "recall grid contains exactly 16 locations");
-  const blankCell = mount.querySelectorAll(".recall-cell")[0];
-  blankCell.click();
+  assert(mount.querySelector("#recallResponseString") === null,
+    "recall selection has no row-column response string");
+  initializeRecallGrid(2, function (...data) {
+    callbackData = data;
+  });
+  mount.querySelectorAll(".recall-cell")[0].click();
   mount.querySelector("#blankRecallBtn").click();
-  assert(mount.querySelector("#recallResponseString").textContent.includes("Blank") &&
+  assert(mount.querySelectorAll(".recall-cell")[0].textContent === "1" &&
     mount.querySelector("#submitRecallBtn").disabled === false,
-  "blank response records a missing answer in the correct position without advancing automatically");
+  "recall grid shows selection order in the cell while allowing a blank response");
+  submitRecall();
+  assert(callbackData[0][0] === 0 && callbackData[0][1] === null,
+    "blank response is recorded as a missing location");
   mount.querySelector("#clearRecallBtn").click();
-  assert(mount.querySelector("#recallResponseString").textContent === "",
-  "clear resets recall selections");
+  assert([...mount.querySelectorAll(".recall-cell")].every(cell => cell.textContent === ""),
+  "clear resets recall selection numbers");
   mount.remove();
+
+  const completion = plan.timeline.find(trial =>
+    trial.data?.phase === "completion" && trial.data?.trialType === "completion"
+  );
+  assert(!completion.stimulus.includes("Download trial data") &&
+    !completion.stimulus.includes("csv-download-link"),
+  "completion screen does not offer a participant data download");
 
   const finalResult = document.createElement("p");
   finalResult.textContent = failures === 0

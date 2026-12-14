@@ -3,7 +3,6 @@
 const DEFAULT_CONFIG = {
   spans: [2, 3, 4, 5],
   repetitionsPerSpan: 1,
-  combinedPracticeTrials: 2,
   stimulusDuration: 800,
   interStimulusInterval: 250,
   qualtricsReturnUrl: "https://merceruniversity.co1.qualtrics.com/jfe/form/SV_2fzFuYdCH0Q5BlA"
@@ -33,16 +32,13 @@ function validateConfig() {
       config.spans.some(span => !Number.isInteger(span) || span < 1 || span > 7)) {
     throw new Error("SYMMETRY_SPAN_CONFIG.spans must be a non-empty array of integers from 1 to 7.");
   }
-  ["repetitionsPerSpan", "combinedPracticeTrials", "stimulusDuration", "interStimulusInterval"]
-    .forEach(key => {
-      if (!Number.isInteger(config[key]) || config[key] < 0 ||
-          ((key === "repetitionsPerSpan" || key === "combinedPracticeTrials") && config[key] < 1)) {
-        const requirement = key === "repetitionsPerSpan" || key === "combinedPracticeTrials"
-          ? "positive"
-          : "non-negative";
-        throw new Error(`SYMMETRY_SPAN_CONFIG.${key} must be a ${requirement} integer.`);
-      }
-    });
+  ["repetitionsPerSpan", "stimulusDuration", "interStimulusInterval"].forEach(key => {
+    if (!Number.isInteger(config[key]) || config[key] < 0 ||
+        (key === "repetitionsPerSpan" && config[key] < 1)) {
+      const requirement = key === "repetitionsPerSpan" ? "positive" : "non-negative";
+      throw new Error(`SYMMETRY_SPAN_CONFIG.${key} must be a ${requirement} integer.`);
+    }
+  });
   const mainMemoryItems = config.spans.reduce((sum, span) => sum + span, 0) *
     config.repetitionsPerSpan;
   if (mainMemoryItems % 2 !== 0) {
@@ -271,7 +267,7 @@ function addCombinedTrial(sequenceLength, options) {
       practice: options.practice,
       phase: options.phase,
       isSymmetric,
-      showFeedback: false,
+      showFeedback: options.showSymmetryFeedback === true,
       sequenceId,
       sequenceLength,
       sequenceIndex: index + 1
@@ -305,12 +301,6 @@ function computeParticipantSummary() {
   return task.computeSummary(recallRows, symmetryRows);
 }
 
-function createTrialDataCsvUrl() {
-  const csv = jsPsych.data.get().csv();
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-  return URL.createObjectURL(blob);
-}
-
 function transferSummaryToQualtrics(summary, returnUrl = config.qualtricsReturnUrl) {
   if (typeof returnUrl !== "string" || !returnUrl.trim()) {
     return null;
@@ -328,10 +318,7 @@ function transferSummaryToQualtrics(summary, returnUrl = config.qualtricsReturnU
 function addCompletionTrial() {
   timeline.push({
     type: jsPsychHtmlButtonResponse,
-    stimulus: function () {
-      const csvUrl = createTrialDataCsvUrl();
-      return `<section class="feedback-panel"><h1>Task complete</h1><p>Thank you for completing the Symmetry Span task.</p><p><a class="jspsych-btn csv-download-link" href="${csvUrl}" download="symmetry-span-trial-data.csv">Download trial data</a></p></section>`;
-    },
+    stimulus: `<section class="feedback-panel"><h1>Task complete</h1><p>Thank you for completing the Symmetry Span task.</p></section>`,
     choices: ["Finish"],
     data: { phase: "completion", trialType: "completion" },
     on_finish: function () {
@@ -416,7 +403,7 @@ symmetryPracticeTypes.forEach(isSymmetric => addSymmetryTrial({
   practice: true,
   phase: "symmetry-practice",
   isSymmetric,
-  showFeedback: false
+  showFeedback: true
 }));
 
 addSymmetryPracticeFeedback();
@@ -424,16 +411,17 @@ addSymmetryPracticeFeedback();
 addInstructions("Combined Practice", [
   "A Symmetry Judgment will alternate with each highlighted memory square. At the end of the sequence, recall every location in the order presented."
 ], "combined-practice", "Begin Practice");
+const combinedPracticeSpans = task.shuffle([4, 5, 6, 7]);
 const combinedPracticeSymmetryAnswers = task.generateBalancedAnswers(
-  config.combinedPracticeTrials * 2
+  combinedPracticeSpans.reduce((sum, span) => sum + span, 0)
 );
-for (let i = 0; i < config.combinedPracticeTrials; i++) {
-  addCombinedTrial(2, {
+combinedPracticeSpans.forEach(span => {
+  addCombinedTrial(span, {
     practice: true,
     phase: "combined-practice",
     symmetryAnswers: combinedPracticeSymmetryAnswers
   });
-}
+});
 
 addInstructions("Main Symmetry Span task", [
   "The main task follows the Combined Practice procedure. Sequence lengths vary from one to seven locations.",
@@ -447,10 +435,8 @@ const mainSymmetryAnswers = task.generateBalancedAnswers(
   mainSpans.reduce((sum, span) => sum + span, 0)
 );
 const mainSymmetryPlan = [...mainSymmetryAnswers];
-mainSpans.forEach((span, index) => {
-  addInstructions(`Sequence ${index + 1} of ${mainSpans.length}`, [
-    `This sequence contains ${span} square${span === 1 ? "" : "s"}. Remember each location as it appears.`
-  ], "main", "Begin sequence");
+mainSpans.forEach(span => {
+  addInstructions("Ready for the next trial?", [], "main", "Begin trial");
   addCombinedTrial(span, {
     practice: false,
     phase: "main",
@@ -464,6 +450,7 @@ window.SYMMETRY_SPAN_RUNTIME = Object.freeze({
   config,
   timeline,
   mainSpans,
+  combinedPracticeSpans,
   mainSymmetryAnswers: mainSymmetryPlan,
   computeParticipantSummary,
   transferSummaryToQualtrics

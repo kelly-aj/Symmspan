@@ -17,7 +17,6 @@ function createRecallGrid(targetCount) {
       <h2>Recall the square locations</h2>
       <p class="instructions">Select the locations in the order they appeared. Select Blank when you cannot remember a location. You need ${count} response${count === 1 ? "" : "s"}.</p>
       <div class="recall-grid" role="group" aria-label="Four by four recall grid">${cells}</div>
-      <p id="recallResponseString" class="response-string" aria-live="polite"></p>
       <div class="button-row">
         <button id="clearRecallBtn" type="button">Clear</button>
         <button id="blankRecallBtn" type="button">Blank</button>
@@ -95,10 +94,6 @@ function updateRecallGrid() {
     cell.disabled = recallResponses.length >= recallTargetCount || responseIndex !== -1;
   });
 
-  const display = recallRoot.querySelector("#recallResponseString");
-  display.textContent = recallResponses.map(position =>
-    position === null ? "Blank" : `R${Math.floor(position / 4) + 1}C${position % 4 + 1}`
-  ).join(" → ");
   recallRoot.querySelector("#blankRecallBtn").disabled = recallResponses.length >= recallTargetCount;
   recallRoot.querySelector("#submitRecallBtn").disabled = recallResponses.length !== recallTargetCount;
 }

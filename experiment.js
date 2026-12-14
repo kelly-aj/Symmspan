@@ -1,8 +1,6 @@
 // Automated Symmetry Span task, using jsPsych 8.
 
 const DEFAULT_CONFIG = {
-  spans: [2, 3, 4, 5],
-  repetitionsPerSpan: 1,
   stimulusDuration: 800,
   interStimulusInterval: 250,
   qualtricsReturnUrl: "https://merceruniversity.co1.qualtrics.com/jfe/form/SV_2fzFuYdCH0Q5BlA"
@@ -28,22 +26,12 @@ let nextTrialId = 1;
 let nextSequenceId = 1;
 
 function validateConfig() {
-  if (!Array.isArray(config.spans) || config.spans.length === 0 ||
-      config.spans.some(span => !Number.isInteger(span) || span < 1 || span > 7)) {
-    throw new Error("SYMMETRY_SPAN_CONFIG.spans must be a non-empty array of integers from 1 to 7.");
-  }
-  ["repetitionsPerSpan", "stimulusDuration", "interStimulusInterval"].forEach(key => {
-    if (!Number.isInteger(config[key]) || config[key] < 0 ||
-        (key === "repetitionsPerSpan" && config[key] < 1)) {
-      const requirement = key === "repetitionsPerSpan" ? "positive" : "non-negative";
+  ["stimulusDuration", "interStimulusInterval"].forEach(key => {
+    if (!Number.isInteger(config[key]) || config[key] < 0) {
+      const requirement = "non-negative";
       throw new Error(`SYMMETRY_SPAN_CONFIG.${key} must be a ${requirement} integer.`);
     }
   });
-  const mainMemoryItems = config.spans.reduce((sum, span) => sum + span, 0) *
-    config.repetitionsPerSpan;
-  if (mainMemoryItems % 2 !== 0) {
-    throw new Error("The configured main-task item count must be even to balance symmetry categories exactly.");
-  }
 }
 
 function addInstructions(title, paragraphs, phase, button = "Continue") {
@@ -411,7 +399,7 @@ addSymmetryPracticeFeedback();
 addInstructions("Combined Practice", [
   "A Symmetry Judgment will alternate with each highlighted memory square. At the end of the sequence, recall every location in the order presented."
 ], "combined-practice", "Begin Practice");
-const combinedPracticeSpans = task.shuffle([4, 5, 6, 7]);
+const combinedPracticeSpans = [2, 2, 2];
 const combinedPracticeSymmetryAnswers = task.generateBalancedAnswers(
   combinedPracticeSpans.reduce((sum, span) => sum + span, 0)
 );
@@ -424,13 +412,11 @@ combinedPracticeSpans.forEach(span => {
 });
 
 addInstructions("Main Symmetry Span task", [
-  "The main task follows the Combined Practice procedure. Sequence lengths vary from one to seven locations.",
+  "The main task follows the Combined Practice procedure.",
   "Make each Symmetry Judgment accurately and do your best to remember the square locations. You will not receive correctness feedback during the main task."
 ], "main", "Begin task");
 
-const mainSpans = task.shuffle(config.spans.flatMap(span =>
-  Array(config.repetitionsPerSpan).fill(span)
-));
+const mainSpans = task.shuffle([4, 5, 6, 7]);
 const mainSymmetryAnswers = task.generateBalancedAnswers(
   mainSpans.reduce((sum, span) => sum + span, 0)
 );

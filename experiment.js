@@ -6,7 +6,7 @@ const DEFAULT_CONFIG = {
   combinedPracticeTrials: 2,
   stimulusDuration: 800,
   interStimulusInterval: 250,
-  qualtricsReturnUrl: "https://merceruniversity.co1.qualtrics.com/jfe/form/SV_1zccezoNm8UGOrA"
+  qualtricsReturnUrl: "https://merceruniversity.co1.qualtrics.com/jfe/form/SV_2fzFuYdCH0Q5BlA"
 };
 
 const config = Object.assign({}, DEFAULT_CONFIG, window.SYMMETRY_SPAN_CONFIG || {});

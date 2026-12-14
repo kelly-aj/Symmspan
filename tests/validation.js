@@ -154,16 +154,17 @@
     summary.symmetryAccuracy === 0.5,
   "participant summary fields are calculated correctly");
 
-  const query = new URL(plan.transferSummaryToQualtrics(
-    summary,
-    "https://merceruniversity.co1.qualtrics.com/jfe/form/SV_1zccezoNm8UGOrA"
-  ));
-  assert(query.hostname === "merceruniversity.co1.qualtrics.com" &&
+  const query = new URL(plan.transferSummaryToQualtrics(summary));
+  assert(plan.config.qualtricsReturnUrl ===
+    "https://merceruniversity.co1.qualtrics.com/jfe/form/SV_2fzFuYdCH0Q5BlA" &&
+    query.href.startsWith("https://merceruniversity.co1.qualtrics.com/jfe/form/SV_2fzFuYdCH0Q5BlA?") &&
     query.searchParams.get("PROLIFIC_PID") === "validation-pid" &&
     query.searchParams.get("STUDY_ID") === "validation-study" &&
     query.searchParams.get("SESSION_ID") === "validation-session" &&
-    query.searchParams.get("SYMMETRY_SPAN_totalRecallPositions") === "2",
-  "Qualtrics transfer preserves participant IDs and adds summary fields to the existing destination");
+    Object.entries(summary).every(([key, value]) =>
+      query.searchParams.get(`SYMMETRY_SPAN_${key}`) === String(value)
+    ),
+  "Qualtrics transfer preserves participant IDs and adds every summary metric to the configured destination");
 
   const mount = document.getElementById("validation-grid-mount");
   mount.hidden = false;

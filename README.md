@@ -31,7 +31,7 @@ Override `window.SYMMETRY_SPAN_CONFIG` in a script before `experiment.js` in `in
     combinedPracticeTrials: 2,
     stimulusDuration: 800,
     interStimulusInterval: 250,
-    qualtricsReturnUrl: "https://merceruniversity.co1.qualtrics.com/jfe/form/SV_1zccezoNm8UGOrA"
+    qualtricsReturnUrl: "https://merceruniversity.co1.qualtrics.com/jfe/form/SV_2fzFuYdCH0Q5BlA"
   };
 </script>
 ```
@@ -69,7 +69,7 @@ Participant-level summary parameters sent to Qualtrics are:
 
 ## Qualtrics and trial-data transfer
 
-The original Qualtrics destination and URL participant identifiers are preserved. The `transferSummaryToQualtrics(summary)` function appends the detected `PROLIFIC_PID`, `STUDY_ID`, and `SESSION_ID` identifiers plus the summary fields to the configured destination URL. URL query parameters are not a trial-level data-storage mechanism and are not guaranteed to populate Embedded Data automatically. Configure the matching Embedded Data fields / URL parameter capture in the Qualtrics Survey Flow, and verify the returned values in a test response before production.
+The Qualtrics destination is `https://merceruniversity.co1.qualtrics.com/jfe/form/SV_2fzFuYdCH0Q5BlA`. The `transferSummaryToQualtrics(summary)` function appends the detected `PROLIFIC_PID`, `STUDY_ID`, and `SESSION_ID` identifiers plus all participant-level summary metrics listed above to the destination URL. URL query parameters are not a trial-level data-storage mechanism and are not guaranteed to populate Embedded Data automatically. Configure matching Embedded Data fields / URL parameter capture in the Qualtrics Survey Flow, and verify the returned values in a test response before production.
 
 The completion screen exposes a direct download link for `symmetry-span-trial-data.csv`; participants should save it before pressing Finish. Trial-level records are also available in the jsPsych data object and are printed to the browser console when the timeline completes. Qualtrics does not receive the trial-level CSV. Upload/store it only through an institutionally approved data-storage workflow. Browser download restrictions, participant cancellation, or closing the page before the download completes can prevent local CSV receipt; use an approved server-side storage method if guaranteed central collection is required.
 

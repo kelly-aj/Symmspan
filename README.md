@@ -7,17 +7,17 @@ Browser-based spatial working-memory experiment implemented with the repository'
 - `index.html` loads the local jsPsych bundle, the two response plugins, reusable task helpers, the 4 × 4 recall UI, and `experiment.js`.
 - `modules/symmetrySpan.js` provides grid generation/validation, rendering, memory sequence generation, recall scoring, balanced trial planning, and summary scoring.
 - `modules/recallGrid.js` collects ordered spatial responses.
-- `experiment.js` builds practice/main timelines, attaches trial metadata, creates CSV downloads, and transfers summary scores to the existing Qualtrics URL.
+- `experiment.js` builds practice/main timelines, attaches trial metadata, and transfers summary scores to the Qualtrics URL.
 - `experiment.v2.js`, `modules/mathengine.js`, and `modules/letterpresentation.js` are legacy OSPAN references and are not loaded by the active task.
 
 ## Experiment flow
 
 1. Welcome and task instructions.
-2. Three symmetry-only practice judgments. Their category counts are 2/1 in either order: with three trials, exact 50/50 balance is impossible. Feedback is shown.
+2. Fifteen symmetry-only practice judgments, with immediate correctness feedback after each response and a practice summary at the end.
 3. Three spatial-memory-only practice sequences, each with two unique locations and recall feedback.
-4. Combined-task instructions and a configurable number of practice sequences (two locations per sequence). Symmetry judgments and square presentations alternate; completed recall sequences receive practice feedback.
-5. Main Symmetry Span sequences. Sequence lengths are randomized; each sequence alternates symmetry judgment and memory-square presentation, followed by ordered recall. No correctness feedback is shown.
-6. Completion, a participant-level summary, a trial-level CSV download link, and return to Qualtrics when configured.
+4. Combined-task practice sequences of four, five, six, and seven locations in randomized order. Symmetry judgments and square presentations alternate; completed recall sequences receive practice feedback, but symmetry judgments do not.
+5. Main Symmetry Span sequences. Sequence lengths are randomized; each sequence alternates symmetry judgment and memory-square presentation, followed by ordered recall. The start prompt does not reveal the sequence length or overall sequence count.
+6. Completion, a participant-level summary, and return to Qualtrics when configured.
 
 ## Configuration
 
@@ -28,17 +28,15 @@ Override `window.SYMMETRY_SPAN_CONFIG` in a script before `experiment.js` in `in
   window.SYMMETRY_SPAN_CONFIG = {
     spans: [1, 2, 3, 4, 5, 6, 7],
     repetitionsPerSpan: 2,
-    combinedPracticeTrials: 2,
     stimulusDuration: 800,
     interStimulusInterval: 250,
-    qualtricsReturnUrl: "https://merceruniversity.co1.qualtrics.com/jfe/form/SV_1zccezoNm8UGOrA"
+    qualtricsReturnUrl: "https://merceruniversity.co1.qualtrics.com/jfe/form/SV_2fzFuYdCH0Q5BlA"
   };
 </script>
 ```
 
 - `spans`: non-empty list of integer sequence lengths from 1 to 7. Each selected length is repeated `repetitionsPerSpan` times.
 - `repetitionsPerSpan`: positive integer.
-- `combinedPracticeTrials`: positive integer; practice sequences each contain two locations.
 - `stimulusDuration` and `interStimulusInterval`: non-negative integer milliseconds.
 - `qualtricsReturnUrl`: existing study destination by default. Set to `""` to disable the redirect.
 
@@ -69,9 +67,9 @@ Participant-level summary parameters sent to Qualtrics are:
 
 ## Qualtrics and trial-data transfer
 
-The original Qualtrics destination and URL participant identifiers are preserved. The `transferSummaryToQualtrics(summary)` function appends the detected `PROLIFIC_PID`, `STUDY_ID`, and `SESSION_ID` identifiers plus the summary fields to the configured destination URL. URL query parameters are not a trial-level data-storage mechanism and are not guaranteed to populate Embedded Data automatically. Configure the matching Embedded Data fields / URL parameter capture in the Qualtrics Survey Flow, and verify the returned values in a test response before production.
+The Qualtrics destination is `https://merceruniversity.co1.qualtrics.com/jfe/form/SV_2fzFuYdCH0Q5BlA`. The `transferSummaryToQualtrics(summary)` function appends the detected `PROLIFIC_PID`, `STUDY_ID`, and `SESSION_ID` identifiers plus all participant-level summary metrics listed above to the destination URL. URL query parameters are not a trial-level data-storage mechanism and are not guaranteed to populate Embedded Data automatically. Configure matching Embedded Data fields / URL parameter capture in the Qualtrics Survey Flow, and verify the returned values in a test response before production.
 
-The completion screen exposes a direct download link for `symmetry-span-trial-data.csv`; participants should save it before pressing Finish. Trial-level records are also available in the jsPsych data object and are printed to the browser console when the timeline completes. Qualtrics does not receive the trial-level CSV. Upload/store it only through an institutionally approved data-storage workflow. Browser download restrictions, participant cancellation, or closing the page before the download completes can prevent local CSV receipt; use an approved server-side storage method if guaranteed central collection is required.
+The completion screen does not offer participants a trial-data download. Trial-level records remain available in the jsPsych data object and are printed to the browser console when the timeline completes. Qualtrics receives the participant-level summary only, not the trial-level records. Use an institutionally approved server-side storage workflow if central trial-level collection is required.
 
 ## Run locally
 

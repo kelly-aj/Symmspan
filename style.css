@@ -123,13 +123,6 @@ button:focus-visible,
   outline-offset: 2px;
 }
 
-.response-string {
-  min-height: 1.8em;
-  margin: 16px 0;
-  font-size: 18px;
-  font-weight: 600;
-}
-
 .button-row,
 .jspsych-html-button-response-button-container {
   display: flex !important;
